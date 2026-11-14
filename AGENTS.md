@@ -44,6 +44,22 @@ The system uses **auto-cpufreq** for automatic CPU frequency scaling:
 
 **Waybar** is enabled system-wide (`programs.waybar.enable = true`)
 
+### GeForce NOW
+
+Flatpak is enabled on the Framework (`services.flatpak.enable = true`). NVIDIA's
+official Linux client is installed per user from NVIDIA's own Flatpak repository.
+After rebuilding the Framework configuration, run as `rickard` (without sudo):
+
+```bash
+flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --user --if-not-exists GeForceNOW https://international.download.nvidia.com/GFNLinux/flatpak/geforcenow.flatpakrepo
+flatpak install --user GeForceNOW com.nvidia.geforcenow
+flatpak run com.nvidia.geforcenow
+```
+
+Flathub provides the runtimes; NVIDIA's repository provides the app. Update with
+`flatpak update --user`. Installation instructions: https://www.nvidia.com/en-us/geforce-now/download/
+
 ### Audio
 - **PipeWire** with PulseAudio compatibility
 - WirePlumber for session management
@@ -53,24 +69,23 @@ The system uses **auto-cpufreq** for automatic CPU frequency scaling:
 
 **YubiKey Integration**:
 - Two YubiKeys configured:
-  - **YubiKey 5C Nano** (Serial: 33890039) - Permanently inserted, primary authentication
-  - **YubiKey 5C NFC** (Serial: 30635716) - Backup/mobile authentication
+  - **YubiKey 5C Nano** (Serial: 33890039) - Permanently inserted, corporate access
+  - **YubiKey 5C NFC** (Serial: 30635716) - Backup/mobile corporate access
 - Smart card support via pcscd (PIV/CCID)
 - Auto-lock on YubiKey removal (udev rule)
 - TPM 2.0 enabled
 
-**PAM Configuration** (`configuration.nix:160-177`):
-- **ly login**: Smart card PIN-based authentication (password auth disabled)
-  - YubiKey must be inserted
-  - Enter PIN to login
-- **swaylock**: Smart card PIN-based authentication (secure screen unlock)
-  - Requires PIN even though Nano is permanently inserted
-  - Prevents unauthorized unlock with physical access
-- **sudo**: U2F touch only (convenience for frequent use)
-  - Quick touch for sudo operations during session
-- U2F control set to "sufficient" (either U2F or smart card works)
+**Local authentication**:
+- Login, screen unlock, and sudo use standard password authentication.
+- YubiKeys and their PINs are for corporate access via PKCS11/PIV.
+- The earlier YubiKey-based local PAM setup was retired. Do not re-enable it
+  when changing greeters or screen lockers.
 
-**YubiKey PIV Setup**:
+**Historical local YubiKey PIV setup (retired)**:
+The following certificates and scripts describe the former local authentication
+setup, not the corporate credential provisioning process. Do not run these scripts
+against corporate keys or assume these certificate details describe corporate access.
+
 - Both YubiKeys configured with PIV certificates in slot 9E (Card Authentication)
 - Certificates use `CN=rickard` (matches username for consistency)
 - Management keys stored on YubiKeys, protected by PIN (no need to remember hex keys!)
@@ -267,6 +282,9 @@ nix flake update
 
 ### Setting Up a New YubiKey
 
+Historical local PAM provisioning only; not instructions for corporate keys.
+Corporate access provisioning follows the corporate process.
+
 To provision a new YubiKey with PIV authentication:
 
 ```bash
@@ -296,7 +314,9 @@ ykman list
 cat ~/.eid/authorized_certificates
 ```
 
-### YubiKey Certificate Lifecycle
+### Historical Local YubiKey Certificate Lifecycle
+
+These records concern the retired local PAM setup, not corporate credentials.
 
 **Current certificate expiry dates**:
 - Nano (33890039): 2035-10-18 (10 years) ✓
@@ -316,7 +336,8 @@ cat ~/.eid/authorized_certificates
 
 ### pam_p11 vs pam_pkcs11
 
-**Currently using**: pam_p11 (lightweight, simple)
+**Former local setup**: pam_p11 (lightweight, simple). Local authentication now
+uses passwords; neither module is configured for YubiKey login in the Framework config.
 
 **Why pam_p11?**
 - Single user setup
@@ -336,5 +357,6 @@ cat ~/.eid/authorized_certificates
 - Always check which machine configuration you're modifying (framework vs nuc)
 - **Primary window manager is Niri** - most user configs will be in `~/.config/niri/`
 - Power management is handled by auto-cpufreq, not power-profiles-daemon
-- YubiKey authentication is critical - don't break PAM configuration
+- YubiKeys/PINs are for corporate access. Preserve password-based local login,
+  screen unlock, and sudo; do not restore the retired YubiKey PAM setup.
 - The system uses systemd-boot, not GRUB

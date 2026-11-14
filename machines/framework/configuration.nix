@@ -97,6 +97,8 @@ in
     };
   };
   services = {
+    # GeForce NOW's official Linux client is distributed as a Flatpak.
+    flatpak.enable = true;
     fwupd.enable = true;
     #udev.packages = [ pkgs.yubikey-personalization ];
     pcscd.enable = true;
@@ -203,6 +205,7 @@ in
   environment.systemPackages = with pkgs; [
     helix # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
     fastfetch
+    bubblewrap
     git
     jq
     kitty
@@ -244,6 +247,9 @@ in
     cliphist
     nodejs
     inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
+    (pkgs.callPackage ../../packages/herdr-core.nix { })
+    (pkgs.callPackage ../../packages/herdr-app.nix { })
+    inputs.claude-desktop.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.devenv.packages.${pkgs.stdenv.hostPlatform.system}.devenv
     # inputs.swww.packages.${pkgs.stdenv.hostPlatform.system}.swww  # Commented out - not using swww
     ghosttyWithSimpleIme
