@@ -24,6 +24,9 @@
     # Official packaging of Herdr's prebuilt releases; retain upstream inputs for cache hits.
     herdr.url = "github:herdrdev/herdr-nix";
 
+    # Official packaging of the prebuilt Rex server and CLI.
+    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+
     # Window manager / shell tools
     # swww = {
     #   url = "github:LGFae/swww";

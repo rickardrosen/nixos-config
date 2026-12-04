@@ -246,6 +246,7 @@ in
     cliphist
     nodejs
     inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.rex.packages.${pkgs.stdenv.hostPlatform.system}.default
     (pkgs.callPackage ../../packages/herdr-core.nix { })
     (pkgs.callPackage ../../packages/herdr-app.nix { })
     inputs.claude-desktop.packages.${pkgs.stdenv.hostPlatform.system}.default
