@@ -23,6 +23,7 @@ in
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
+      ./niri.nix
       ../../modules/dotfiles.nix
     ];
 
@@ -165,13 +166,6 @@ in
       xdg-desktop-portal-wlr
       luciole
     ];
-    config = {
-      niri = {
-        "org.freedesktop.impl.portal.FileChooser" = [ "luciole" "gtk" ];
-        "org.freedesktop.impl.portal.ScreenCast" = "gnome";
-        "org.freedesktop.impl.portal.Screenshot" = "gnome";
-      };
-    };
   };
 
   hardware.bluetooth = {
@@ -202,7 +196,6 @@ in
     waybar.enable = false;
     fish.enable = true;
     starship.enable = true;
-    niri.enable = true;
     umbriel.enable = true;
     nix-ld.enable= true;
   };
@@ -211,8 +204,126 @@ in
     [general]
     autostart = ["noctalia"]
 
+    [events]
+    lid_close = "umbriel msg output-disable eDP-1"
+    lid_open = "umbriel msg output-enable eDP-1"
+
+    [output.eDP-1]
+    mode = "2880x1920@120.000"
+    scale = 2.0
+
+    # Match the external displays by identity so the settings follow the dock port.
+    [output."Dell Inc. DELL U3225QE 66Z0MJ4"]
+    enabled = true
+    mode = "3840x2160@120.000"
+    scale = 1.0
+    position = [0, 0]
+
+    [output."Dell Inc. DELL U3225QE 66Z0MJ4".layout.scrolling]
+    default_extent_fraction = 0.3333333333333333
+
+    [output."NEC Corporation EA275UHD 66000237NB"]
+    enabled = true
+    mode = "3840x2160@30.000"
+    scale = 1.0
+    position = [-3840, 0]
+    focus_at_startup = true
+
     [input.keyboard]
     layout = "${config.services.xserver.xkb.layout}"
+    numlock_toggle = true
+
+    [input.touchpad]
+    natural_scroll = true
+    sensitivity = 0.2
+    click_method = "clickfinger"
+    scroll_factor = 1.0
+
+    [input.mouse]
+    natural_scroll = true
+
+    [layout]
+    mode = "scrolling"
+    gap = 8
+
+    [layout.scrolling]
+    default_extent_fraction = 0.5
+    center_focused = "never"
+    center_underfull_strip = false
+
+    [keybinds]
+    "Mod+Return" = { action = "spawn ghostty", repeat = false }
+    "Mod+D" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+    "Mod+P" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+    "Mod+Shift+C" = { action = "spawn noctalia msg panel-toggle control-center", repeat = false }
+    "Mod+Alt+L" = { action = "spawn noctalia msg session lock", repeat = false }
+    "Mod+Shift+Slash" = "cheatsheet-toggle"
+    "Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+    "Mod+Shift+E" = { action = "session-quit", repeat = false }
+
+    "Mod+O" = { action = "overview-toggle", repeat = false }
+    "Mod+Q" = { action = "window-close", repeat = false }
+    "Mod+C" = "column-center"
+    "Mod+F" = { action = "window-toggle-maximize", repeat = false }
+    "Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+    "Mod+R" = "window-cycle-primary-extent"
+    "Mod+Alt+Space" = { repeat = false, action = """
+      spawn umbriel msg workspace-set-layout toggle scrolling dwindle master stacking &&
+      layout=$(umbriel workspaces --json | jq -er 'first(.[] | select(.focused) | .layout) | (.[0:1] | ascii_upcase) + .[1:]') &&
+      noctalia msg osd-show layout-grid \"Layout: $layout\"
+      """ }
+    "Mod+Alt+T" = { action = "layout-toggle-split", repeat = false }
+    "Mod+Comma" = { action = "window-consume-from-right", repeat = false }
+    "Mod+Period" = { action = "window-consume-or-expel-right", repeat = false }
+    "Mod+V" = { action = "window-toggle-floating", repeat = false }
+    "Mod+W" = { action = "column-toggle-tabbed", repeat = false }
+
+    "Mod+Left" = "window-focus-left"
+    "Mod+Down" = "window-focus-down"
+    "Mod+Up" = "window-focus-up"
+    "Mod+Right" = "window-focus-right"
+    "Mod+H" = "window-focus-left"
+    "Mod+J" = "window-focus-down"
+    "Mod+K" = "window-focus-up"
+    "Mod+L" = "window-focus-right"
+    "Mod+Ctrl+H" = "column-move-left"
+    "Mod+Ctrl+J" = "window-move-down"
+    "Mod+Ctrl+K" = "window-move-up"
+    "Mod+Ctrl+L" = "column-move-right"
+    "Mod+Shift+H" = "output-focus-left"
+    "Mod+Shift+J" = "output-focus-down"
+    "Mod+Shift+K" = "output-focus-up"
+    "Mod+Shift+L" = "output-focus-right"
+    "Mod+Shift+Ctrl+H" = "column-move-to-output-left"
+    "Mod+Shift+Ctrl+J" = "column-move-to-output-down"
+    "Mod+Shift+Ctrl+K" = "column-move-to-output-up"
+    "Mod+Shift+Ctrl+L" = "column-move-to-output-right"
+    "Mod+U" = "workspace-next"
+    "Mod+I" = "workspace-previous"
+    "Mod+Page_Down" = "workspace-next"
+    "Mod+Page_Up" = "workspace-previous"
+    "Mod+Ctrl+U" = "column-move-to-workspace-next"
+    "Mod+Ctrl+I" = "column-move-to-workspace-previous"
+    "Mod+Tab" = "workspace-focus-last"
+    "Mod+1" = { action = "workspace-switch 1", repeat = false }
+    "Mod+2" = { action = "workspace-switch 2", repeat = false }
+    "Mod+3" = { action = "workspace-switch 3", repeat = false }
+    "Mod+4" = { action = "workspace-switch 4", repeat = false }
+    "Mod+5" = { action = "workspace-switch 5", repeat = false }
+    "Mod+6" = { action = "workspace-switch 6", repeat = false }
+    "Mod+7" = { action = "workspace-switch 7", repeat = false }
+    "Mod+8" = { action = "workspace-switch 8", repeat = false }
+    "Mod+9" = { action = "workspace-switch 9", repeat = false }
+
+    "XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
+    "XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
+    "XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+    "XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true, repeat = false }
+    "XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true, repeat = false }
+    "XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+    "XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true, repeat = false }
+    "XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+    "XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
   '';
 
   # List packages installed in system profile.

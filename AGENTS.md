@@ -341,7 +341,10 @@ uses passwords; neither module is configured for YubiKey login in the Framework 
 
 - The working directory in `/etc/nixos` is symlinked to this repository
 - Always check which machine configuration you're modifying (framework vs nuc)
-- **Primary window manager is Niri** - most user configs will be in `~/.config/niri/`
+- **Primary window manager is Niri**. Edit `machines/framework/niri.kdl` for Framework
+  settings. The `machines/framework/niri.nix` module installs it as
+  `/etc/niri/config.kdl` and selects it for the Niri session.
+  Noctalia's theme include lives in `~/.config/niri/noctalia.kdl`.
 - Power management is handled by auto-cpufreq, not power-profiles-daemon
 - YubiKeys/PINs are for corporate access. Preserve password-based local login,
   screen unlock, and sudo; do not restore the retired YubiKey PAM setup.
