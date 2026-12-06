@@ -48,8 +48,9 @@ flatpak install --user GeForceNOW com.nvidia.geforcenow
 flatpak run com.nvidia.geforcenow
 ```
 
-Flathub provides the runtimes; NVIDIA's repository provides the app. Update with
-`flatpak update --user`. Installation instructions: https://www.nvidia.com/en-us/geforce-now/download/
+Flathub provides the runtimes and NVIDIA's repository provides the app. Open
+Bazaar's Library and choose **Update All** when Flatpak updates are available.
+See [NVIDIA's installation instructions](https://www.nvidia.com/en-us/geforce-now/download/).
 
 ### Audio
 - **PipeWire** with PulseAudio compatibility

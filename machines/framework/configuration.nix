@@ -279,6 +279,7 @@ in
     libnotify # Desktop notifications (provides notify-send)
     inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
     luciole
+    bazaar
     #inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default
     podman-compose
     opencode
