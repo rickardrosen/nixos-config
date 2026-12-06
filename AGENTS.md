@@ -35,15 +35,6 @@ The system uses **auto-cpufreq** for automatic CPU frequency scaling:
   - **AC power**: `performance` governor, auto turbo
   - **Important**: Power profiles daemon is explicitly disabled (`power-profiles-daemon.enable = false`)
 
-### Desktop Environment
-
-**Primary Window Manager**: Niri (`programs.niri.enable = true`)
-- Display Manager: ly (`services.displayManager.ly.enable = true`)
-- Also available: Hyprland and COSMIC Desktop
-- Xwayland support enabled via COSMIC
-
-**Waybar** is enabled system-wide (`programs.waybar.enable = true`)
-
 ### GeForce NOW
 
 Flatpak is enabled on the Framework (`services.flatpak.enable = true`). NVIDIA's
@@ -111,11 +102,6 @@ against corporate keys or assume these certificate details describe corporate ac
 - **Podman** enabled with Docker compatibility
 - Default network DNS enabled for container communication
 
-### Window Managers Available
-1. **Niri** (primary) - Scrollable tiling Wayland compositor
-2. **Hyprland** - Dynamic tiling Wayland compositor
-3. **COSMIC** - COSMIC Desktop Environment
-
 ### System Packages
 
 Key installed packages:
@@ -131,7 +117,6 @@ Key installed packages:
 - **YubiKey**: yubioath-flutter, opensc, yubico-piv-tool, yubikey-manager
 - **Niri tools**: niriswitcher, xwayland-satellite
 - **Wayland tools**: swww, wl-clipboard, cliphist
-- **Screen tools**: sunsetr, brightnessctl, hyprshot, hyprpaper, hyprsunset
 - **Development**: devenv, nodejs, code-cursor
 - **Calendar**: gcalcli, libnotify
 

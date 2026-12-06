@@ -6,6 +6,7 @@
 
 let
   claude-code = inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  luciole = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   ghosttyWithSimpleIme = pkgs.symlinkJoin {
     name = "ghostty-with-simple-ime";
@@ -124,7 +125,7 @@ in
       # Enable WirePlumber for session management
       wireplumber.enable = true;
     };
-    # Disable power-profiles-daemon (pulled in by COSMIC) in favor of auto-cpufreq
+    # Use auto-cpufreq for power management.
     power-profiles-daemon.enable = false;
     upower.enable = true; # required by noctalia v5
     auto-cpufreq = {
@@ -141,14 +142,19 @@ in
       };
     };
     gnome.gnome-keyring.enable = true;
-    displayManager.ly.enable = true;
-    desktopManager = {
-      cosmic = {
-        enable = true;
-        xwayland.enable = true;
-      };
+    gvfs.enable = true;
+    displayManager.noctalia-greeter = {
+      enable = true;
+      settings.keyboard.layout = config.services.xserver.xkb.layout;
     };
+    # Pass the NixOS session directory as the upstream module does.
+    # https://github.com/NixOS/nixpkgs/issues/582861
+    greetd.settings.default_session.command =
+      "${lib.getExe' pkgs.coreutils "env"} XDG_DATA_DIRS=${config.services.displayManager.sessionData.desktops}/share "
+      + lib.getExe' config.services.displayManager.noctalia-greeter.package "noctalia-greeter-session";
   };
+
+  xdg.mime.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop";
 
   xdg.portal = {
     enable = true;
@@ -157,10 +163,11 @@ in
       xdg-desktop-portal-gtk
       xdg-desktop-portal-gnome
       xdg-desktop-portal-wlr
+      luciole
     ];
     config = {
       niri = {
-        "org.freedesktop.impl.portal.FileChooser" = "cosmic-files";
+        "org.freedesktop.impl.portal.FileChooser" = [ "luciole" "gtk" ];
         "org.freedesktop.impl.portal.ScreenCast" = "gnome";
         "org.freedesktop.impl.portal.Screenshot" = "gnome";
       };
@@ -191,14 +198,23 @@ in
 
   # programs.firefox.enable = true;
   programs = {
-    hyprland.enable = true;
     hyprlock.enable = true;
     waybar.enable = false;
     fish.enable = true;
     starship.enable = true;
     niri.enable = true;
+    umbriel.enable = true;
     nix-ld.enable= true;
   };
+
+  environment.etc."xdg/umbriel/config.toml".text = ''
+    [general]
+    autostart = ["noctalia"]
+
+    [input.keyboard]
+    layout = "${config.services.xserver.xkb.layout}"
+  '';
+
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
   environment.systemPackages = with pkgs; [
@@ -238,7 +254,6 @@ in
     #hyprpaper
     #hyprpanel
     #hyprsunset
-    sunsetr
     brightnessctl
     inputs.matugen.packages.${pkgs.stdenv.hostPlatform.system}.default # Material You color generation
     #hyprshell
@@ -262,7 +277,8 @@ in
     yubikey-manager
     gcalcli # Google Calendar CLI
     libnotify # Desktop notifications (provides notify-send)
-    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default # Noctalia shell for niri
+    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
+    luciole
     #inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default
     podman-compose
     opencode

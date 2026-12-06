@@ -63,6 +63,8 @@
       # no nixpkgs.follows — overriding inputs changes derivation hash, breaking cache
     };
 
+    luciole.url = "github:noctalia-dev/luciole";
+
     # Matugen - Material You color generation tool
     matugen = {
       url = "github:InioX/matugen";
