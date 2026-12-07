@@ -8,6 +8,19 @@ let
   claude-code = inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.default;
   luciole = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
+  cursor = {
+    theme = "Adwaita";
+    size = 26;
+  };
+  screenshot = {
+    directory = "~/Pictures/Screenshots";
+    filename = "Screenshot from %Y-%m-%d %H-%M-%S";
+  };
+  umbrielScreenshot = mode: builtins.toJSON (
+    "spawn noctalia msg screenshot-${mode} --save-to-file --copy-to-clipboard --no-annotate --format png --no-append-mode-suffix "
+    + "--directory ${lib.escapeShellArg screenshot.directory} --filename-pattern ${lib.escapeShellArg screenshot.filename}"
+  );
+
   ghosttyWithSimpleIme = pkgs.symlinkJoin {
     name = "ghostty-with-simple-ime";
     paths = [ pkgs.ghostty ];
@@ -26,6 +39,23 @@ in
       ./niri.nix
       ../../modules/dotfiles.nix
     ];
+
+  _module.args.frameworkScreenshot = screenshot;
+
+  environment.sessionVariables = {
+    XCURSOR_THEME = cursor.theme;
+    XCURSOR_SIZE = toString cursor.size;
+  };
+
+  programs.dconf = {
+    enable = true;
+    profiles.user.databases = [{
+      settings."org/gnome/desktop/interface" = {
+        cursor-theme = cursor.theme;
+        cursor-size = lib.gvariant.mkInt32 cursor.size;
+      };
+    }];
+  };
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
@@ -212,15 +242,15 @@ in
     mode = "2880x1920@120.000"
     scale = 2.0
 
+    [output.eDP-1.layout.scrolling]
+    default_extent_fraction = 0.5
+
     # Match the external displays by identity so the settings follow the dock port.
     [output."Dell Inc. DELL U3225QE 66Z0MJ4"]
     enabled = true
     mode = "3840x2160@120.000"
     scale = 1.0
     position = [0, 0]
-
-    [output."Dell Inc. DELL U3225QE 66Z0MJ4".layout.scrolling]
-    default_extent_fraction = 0.3333333333333333
 
     [output."NEC Corporation EA275UHD 66000237NB"]
     enabled = true
@@ -242,12 +272,16 @@ in
     [input.mouse]
     natural_scroll = true
 
+    [input.cursor]
+    theme = ${builtins.toJSON cursor.theme}
+    size = ${toString cursor.size}
+
     [layout]
     mode = "scrolling"
     gap = 8
 
     [layout.scrolling]
-    default_extent_fraction = 0.5
+    default_extent_fraction = 0.3333333333333333
     center_focused = "never"
     center_underfull_strip = false
 
@@ -315,6 +349,10 @@ in
     "Mod+8" = { action = "workspace-switch 8", repeat = false }
     "Mod+9" = { action = "workspace-switch 9", repeat = false }
 
+    "Print" = { action = ${umbrielScreenshot "region"}, repeat = false }
+    "Ctrl+Print" = { action = ${umbrielScreenshot "fullscreen"}, repeat = false }
+    "Alt+Print" = { action = ${umbrielScreenshot "window"}, repeat = false }
+
     "XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
     "XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
     "XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
@@ -329,6 +367,7 @@ in
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
   environment.systemPackages = with pkgs; [
+    adwaita-icon-theme
     helix # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
     fastfetch
     bubblewrap

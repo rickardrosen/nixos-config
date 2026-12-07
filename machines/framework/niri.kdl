@@ -76,7 +76,6 @@
 // The built-in laptop monitor is usually called "eDP-1".
 // Find more information on the wiki:
 // https://yalter.github.io/niri/Configuration:-Outputs
-// Remember to uncomment the node by removing "/-"!
 output "NEC Corporation EA275UHD 66000237NB" {
     mode "3840x2160@30.000"
     scale 1.0
@@ -86,11 +85,12 @@ output "NEC Corporation EA275UHD 66000237NB" {
 output "Dell Inc. DELL U3225QE 66Z0MJ4" {
     mode "3840x2160@120.000"
     scale 1.0
-    layout {
-        default-column-width { proportion 0.3333333333333333; }
-    }
 }
-/-output "eDP-1" {
+output "eDP-1" {
+    layout {
+        default-column-width { proportion 0.5; }
+    }
+
     // Uncomment this line to disable this output.
     // off
 
@@ -100,14 +100,14 @@ output "Dell Inc. DELL U3225QE 66Z0MJ4" {
     // for the resolution.
     // If the mode is omitted altogether or is invalid, niri will pick one automatically.
     // Run `niri msg outputs` while inside a niri instance to list all outputs and their modes.
-    mode "1920x1080@120.030"
+    // mode "1920x1080@120.030"
 
     // You can use integer or fractional scale, for example use 1.5 for 150% scale.
-    scale 2
+    // scale 2
 
     // Transform allows to rotate the output counter-clockwise, valid values are:
     // normal, 90, 180, 270, flipped, flipped-90, flipped-180 and flipped-270.
-    transform "normal"
+    // transform "normal"
 
     // Position of the output in the global coordinate space.
     // This affects directional monitor actions like "focus-monitor-left", and cursor movement.
@@ -118,7 +118,7 @@ output "Dell Inc. DELL U3225QE 66Z0MJ4" {
     // so to put another output directly adjacent to it on the right, set its x to 1920.
     // If the position is unset or results in an overlap, the output is instead placed
     // automatically.
-    position x=1280 y=0
+    // position x=1280 y=0
 }
 
 // Settings that influence how windows are positioned and sized.
@@ -153,7 +153,7 @@ layout {
     // preset-window-heights { }
 
     // You can change the default width of the new windows.
-    default-column-width { proportion 0.5; }
+    default-column-width { proportion 0.3333333333333333; }
     // If you leave the brackets empty, the windows themselves will decide their initial width.
     // default-column-width {}
 
@@ -308,14 +308,6 @@ hotkey-overlay {
 // This option will also fix border/focus ring drawing behind some semitransparent windows.
 // After enabling or disabling this, you need to restart the apps for this to take effect.
 prefer-no-csd
-
-// You can change the path where screenshots are saved.
-// A ~ at the front will be expanded to the home directory.
-// The path is formatted with strftime(3) to give you the screenshot date and time.
-screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
-
-// You can also set this to null to disable saving screenshots to disk.
-// screenshot-path null
 
 // Animation settings.
 // The wiki explains how to configure individual animations:
