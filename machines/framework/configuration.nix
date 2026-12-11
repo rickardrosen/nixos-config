@@ -242,9 +242,6 @@ in
     mode = "2880x1920@120.000"
     scale = 2.0
 
-    [output.eDP-1.layout.scrolling]
-    default_extent_fraction = 0.5
-
     # Match the external displays by identity so the settings follow the dock port.
     [output."Dell Inc. DELL U3225QE 66Z0MJ4"]
     enabled = true
@@ -281,7 +278,7 @@ in
     gap = 8
 
     [layout.scrolling]
-    default_extent_fraction = 0.3333333333333333
+    default_extent_fraction = 0.5
     center_focused = "never"
     center_underfull_strip = false
 
