@@ -5,7 +5,6 @@
 { config, lib, pkgs, inputs, ... }:
 
 let
-  claude-code = inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.default;
   luciole = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   cursor = {
@@ -345,6 +344,15 @@ in
     "Mod+7" = { action = "workspace-switch 7", repeat = false }
     "Mod+8" = { action = "workspace-switch 8", repeat = false }
     "Mod+9" = { action = "workspace-switch 9", repeat = false }
+    "Mod+Ctrl+1" = { action = "window-move-to-workspace 1", repeat = false }
+    "Mod+Ctrl+2" = { action = "window-move-to-workspace 2", repeat = false }
+    "Mod+Ctrl+3" = { action = "window-move-to-workspace 3", repeat = false }
+    "Mod+Ctrl+4" = { action = "window-move-to-workspace 4", repeat = false }
+    "Mod+Ctrl+5" = { action = "window-move-to-workspace 5", repeat = false }
+    "Mod+Ctrl+6" = { action = "window-move-to-workspace 6", repeat = false }
+    "Mod+Ctrl+7" = { action = "window-move-to-workspace 7", repeat = false }
+    "Mod+Ctrl+8" = { action = "window-move-to-workspace 8", repeat = false }
+    "Mod+Ctrl+9" = { action = "window-move-to-workspace 9", repeat = false }
 
     "Print" = { action = ${umbrielScreenshot "region"}, repeat = false }
     "Ctrl+Print" = { action = ${umbrielScreenshot "fullscreen"}, repeat = false }
@@ -430,7 +438,6 @@ in
     #inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default
     podman-compose
     opencode
-    claude-code
     gnupg
     ripgrep
     gh

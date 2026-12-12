@@ -12,9 +12,6 @@
     # and breaks devenv's binary cache (same rationale as noctalia below).
     devenv.url = "github:cachix/devenv";
 
-    # Community packaging of Anthropic's native releases, updated independently.
-    claude-code.url = "github:sadjow/claude-code-nix";
-
     # Community Nix packaging of Anthropic's official Linux desktop release.
     claude-desktop = {
       url = "github:poeck/claude-desktop-nix-flake";
